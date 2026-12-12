@@ -2,6 +2,8 @@
 
 Same flight search, same model, two ways to use the app. One path clicks through Chrome. The other talks to the controls through [UI SDK](https://ui-sdk.dev/).
 
+Built with codex.
+
 [See the results](https://ui-sdk-experiment.vercel.app/) · [Try the live demo](https://ui-sdk-experiment.vercel.app/?app=flight)
 
 ## Run it locally
