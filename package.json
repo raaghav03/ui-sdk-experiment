@@ -12,9 +12,12 @@
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.24",
     "@ui-sdk/react": "0.1.0-beta.24",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router": "^7.18.7"
+    "react-router": "^7.18.7",
+    "tailwind-merge": "3.6.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.0.9",

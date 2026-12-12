@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { ChromeFrame, Path } from './comparison-types.ts';
+import { Button, buttonVariants } from './components/ui/button.tsx';
+import { Card } from './components/ui/card.tsx';
 
 type Event = { type: string; mode?: Path; name?: string; input?: unknown; output?: unknown; error?: string; round?: number; success?: boolean; usage?: { prompt_tokens: number; completion_tokens: number } };
 type Result = { mode: Path; success: boolean; error?: string; actual: Record<string, string>; elapsedMs: number };
@@ -43,7 +45,7 @@ function RunPanel({ mode, events, frames, result, pending }: { mode: Path; event
     status = pathEvents.length ? 'Running' : 'Waiting';
   }
 
-  return <section className={`run-card run-${mode}`}>
+  return <Card className={`run-${mode} rounded-2xl border-[#dddcd7] bg-[#fdfcf9] p-4 shadow-none`}>
     <div className="run-heading"><h2><span className="run-dot" />{mode === 'browser' ? 'Without UI SDK' : 'With UI SDK'}</h2><span className="run-status">{status}</span></div>
     <p className="run-description">{mode === 'browser' ? 'Chrome exposes the accessibility tree. The agent chooses controls and clicks them.' : 'The app exposes controls and actions. The agent can set values or press them through UI SDK.'}</p>
     <div className="run-screen">{frame ? <figure><img src={frame.image} alt={`Chrome: ${frame.label}`} /><figcaption>{frame.label}</figcaption></figure> : <div className="screen-empty"><span>CHROME VIEW</span><p>Run the experiment to see this path in action.</p></div>}</div>
@@ -56,7 +58,7 @@ function RunPanel({ mode, events, frames, result, pending }: { mode: Path; event
       <div><strong>{tokens === null ? '—' : tokens.toLocaleString()}</strong><span>tokens</span></div>
       <div><strong>{result ? `${(result.elapsedMs / 1000).toFixed(1)}s` : '—'}</strong><span>elapsed</span></div>
     </div>
-  </section>;
+  </Card>;
 }
 
 export function FlightComparison() {
@@ -134,14 +136,14 @@ export function FlightComparison() {
   else if (latest) progress = `${pathLabel} is running…`;
   return <main className="experiment-page">
     <header className="experiment-header">
-      <Link to="/?study">← Case study</Link>
       {pending
-        ? <button type="button" onClick={() => activeRun.current?.abort()}>Stop</button>
-        : <button type="button" onClick={reset}>Reset</button>}
+        ? <Button variant="ghost" onClick={() => activeRun.current?.abort()}>Stop</Button>
+        : <Button variant="ghost" onClick={reset}>Reset</Button>}
     </header>
     <div className="experiment-intro"><h1>Same task. Two ways<br />an agent gets it done.</h1><p>Find the cheapest <strong>nonstop</strong> flight from <strong>Mumbai → Goa</strong> on <strong>19 Jan</strong> with a checked bag. Stop at review.</p></div>
     <div className="experiment-controls">
-      <button className="experiment-run" type="button" disabled={pending} onClick={run}>Run with AI ↗</button>
+      <Button disabled={pending} onClick={run}>Run with AI ↗</Button>
+      <Link className={buttonVariants({ variant: 'outline' })} to="/?study">Read the case study</Link>
     </div>
     <div className="experiment-feedback">
       <p>Demo data · No booking or payment</p>

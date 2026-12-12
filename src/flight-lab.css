@@ -51,8 +51,7 @@
   .study-hero h1 { @apply text-[clamp(34px,7.5vw,84px)] leading-[1.06] tracking-[-.045em]; }
   .study-hero h1 em, .study-section-heading h2 em { @apply font-semibold not-italic text-brand; }
   .study-hero > p { @apply mt-6 max-w-[460px] text-lg text-muted; }
-  .study-actions { @apply mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-bold; }
-  .study-jump { @apply inline-block rounded-full bg-[#1d1c19] px-5 py-3 text-white no-underline; }
+  .study-actions { @apply mt-7 flex flex-wrap items-center gap-2; }
   .study-task { @apply grid grid-cols-[110px_1fr_auto] items-center gap-4 rounded-xl bg-[#e5e9ff] px-6 py-5; }
   .study-task > span, .study-path-label { @apply font-mono text-[11px] font-bold tracking-wider text-brand; }
   .study-task p { @apply text-base; }
@@ -75,19 +74,14 @@
   .study-footer { @apply flex justify-between gap-4 border-t border-stroke py-6 font-mono text-[10px] text-muted; }
   @media (max-width: 700px) { .study-hero { @apply py-10; } .study-task { @apply grid-cols-1; } .study-paths, .study-stat-grid { @apply grid-cols-1; } .study-section-heading { @apply flex-col items-start; } .study-footer { @apply flex-col; } }
   .experiment-page { @apply mx-auto max-w-[1100px] px-6 pb-6 text-[#201f1d]; }
-  .experiment-header { @apply flex min-h-14 items-center justify-between gap-3 text-sm text-muted; }
-  .experiment-header a, .experiment-header button { @apply inline-flex min-h-11 items-center; }
-  .experiment-header a { @apply no-underline hover:underline; }
-  .experiment-header button { @apply rounded-md px-2.5 font-medium hover:bg-tint hover:text-ink; }
-  .experiment-run { @apply rounded-full bg-[#201f1d] px-4 py-2 font-mono text-xs font-bold text-white; }
+  .experiment-header { @apply flex min-h-14 items-center justify-end text-sm text-muted; }
   .experiment-intro h1 { @apply max-w-[800px] text-[clamp(32px,4vw,48px)] leading-[1.02] tracking-[-.055em]; }
   .experiment-intro > p { @apply mt-3 max-w-[900px] text-sm leading-relaxed text-[#54524c]; }
   .experiment-intro strong { @apply font-semibold text-[#201f1d]; }
-  .experiment-controls { @apply mt-3; }
+  .experiment-controls { @apply mt-3 flex flex-wrap gap-2; }
   .experiment-feedback { @apply mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-[#6a6861]; }
   .experiment-status { @apply text-ink; }
   .run-grid { @apply mt-3 grid grid-cols-2 gap-4; }
-  .run-card { @apply min-w-0 rounded-[16px] border border-[#dddcd7] bg-[#fdfcf9] p-4; }
   .run-heading { @apply flex items-center justify-between gap-2; }
   .run-heading h2 { @apply flex items-center gap-2 text-[19px] tracking-[-.04em]; }
   .run-dot { @apply size-3 rounded-full bg-[#cf582f]; }
@@ -173,9 +167,7 @@
     .study-hero { @apply py-7; }
     .study-hero h1 { @apply text-[clamp(28px,8.6vw,38px)]; }
     .study-hero > p { @apply mt-3 text-base leading-snug; }
-    .study-actions { @apply mt-4 gap-x-3 gap-y-1 text-[13px]; }
-    .study-actions a { @apply inline-flex min-h-11 items-center; }
-    .study-jump { @apply px-4 py-2; }
+    .study-actions { @apply mt-4; }
     .study-task { @apply gap-2 px-4 py-3.5; }
     .study-task p { @apply text-sm leading-snug; }
     .study-paths { @apply my-3 gap-3; }
@@ -197,10 +189,9 @@
     .experiment-intro h1 { @apply text-[clamp(26px,8.4vw,36px)]; }
     .experiment-intro > p { @apply mt-3 leading-relaxed; }
     .experiment-controls { @apply mt-5; }
-    .experiment-run { @apply min-h-11 w-full; }
+    .experiment-controls > * { @apply grow; }
     .experiment-feedback { @apply mt-3 gap-y-2; }
     .run-grid { @apply mt-6 gap-4; }
-    .run-card { @apply p-4; }
     .run-screen { @apply mt-3; }
     .run-screen img { @apply h-[clamp(150px,52vw,248px)]; }
     .screen-empty { @apply h-24; }

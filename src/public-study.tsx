@@ -1,5 +1,6 @@
 import { Card, CardContent } from "./components/ui/card.tsx";
 import { Link } from 'react-router';
+import { buttonVariants } from './components/ui/button.tsx';
 import results from './study-results.json';
 
 const average = (values: number[]) => values.reduce((sum, item) => sum + item, 0) / values.length;
@@ -21,8 +22,8 @@ export function PublicStudy() {
       <h1>We build interfaces<br />for humans.<br /><em>What about AI agents?</em></h1>
       <p>One flight task. One AI model. Two ways to interact with the same app.</p>
       <div className="study-actions">
-        <Link className="study-jump" to="/?app=flight">Try the live experiment →</Link>
-        <a href="#results">Explore the results ↓</a>
+        <Link className={buttonVariants()} to="/?app=flight">Try the live experiment →</Link>
+        <a className={buttonVariants({ variant: 'ghost' })} href="#results">Explore the results ↓</a>
       </div>
     </div>
     <section className="study-task"><span>THE TASK</span><p>Find the cheapest nonstop flight from <strong>Mumbai → Goa</strong> with a checked bag. Stop at review.</p><small>Fictional flight data · No booking or payment</small></section>
