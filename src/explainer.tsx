@@ -12,7 +12,7 @@ declare global {
 
 const comparisonMode = new URLSearchParams(location.search).get('comparison');
 const agent = createAgent({ allow: () => comparisonMode === 'sdk' });
-if (import.meta.env.DEV && comparisonMode === 'sdk') window.flightAgent = agent;
+if (comparisonMode === 'sdk') window.flightAgent = agent;
 const cities = ['Delhi', 'Mumbai', 'Bengaluru', 'Goa'];
 const dates = ['18 Jan 2027', '19 Jan 2027', '20 Jan 2027'];
 const flights = [

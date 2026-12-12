@@ -4,18 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export async function launchChrome() {
-  const profile = await mkdtemp(join(tmpdir(), 'flight-lab-chrome-'));
-  const executable = process.env.CHROME_BIN || (process.platform === 'darwin'
-    ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-    : 'google-chrome');
-  const { OPENAI_API_KEY, AGENT_API_KEY, ...browserEnv } = process.env;
-  const chrome = spawn(executable, [
-    ...(process.env.CHROME_HEADED === '1' ? [] : ['--headless']),
-    '--no-first-run', '--disable-background-networking', '--window-size=1100,780',
-    '--remote-debugging-pipe', `--user-data-dir=${profile}`, 'about:blank',
-  ], { env: browserEnv, stdio: ['ignore', 'ignore', 'inherit', 'pipe', 'pipe'] });
-
+function createChromeClient({ write, subscribe, close, signal, headers }) {
   const pending = new Map();
   let sequence = 0;
   let failure;
@@ -23,27 +12,15 @@ export async function launchChrome() {
     failure = error;
     for (const { reject } of pending.values()) reject(error);
   };
-  const exited = new Promise((resolve) => chrome.once('close', resolve));
-  chrome.once('error', fail);
-  chrome.once('close', (code, signal) => fail(new Error(`Chrome closed (${signal ?? `exit ${code}`}).`)));
-  chrome.stdio[3].on('error', fail);
-  chrome.stdio[4].on('error', fail);
-
-  let buffer = '';
-  chrome.stdio[4].setEncoding('utf8');
-  chrome.stdio[4].on('data', (chunk) => {
-    const messages = (buffer + chunk).split('\0');
-    buffer = messages.pop();
-    for (const message of messages) {
-      const { id, result, error } = JSON.parse(message);
-      const request = pending.get(id);
-      if (!request) continue;
-      if (error) request.reject(new Error(error.message));
-      else request.resolve(result);
-    }
-  });
-
+  subscribe((message) => {
+    const { id, result, error } = JSON.parse(message);
+    const request = pending.get(id);
+    if (!request) return;
+    if (error) request.reject(new Error(error.message));
+    else request.resolve(result);
+  }, fail);
   async function send(method, params = {}, sessionId) {
+    signal?.throwIfAborted();
     if (failure) throw failure;
     const id = ++sequence;
     let timer;
@@ -51,7 +28,7 @@ export async function launchChrome() {
       return await new Promise((resolve, reject) => {
         timer = setTimeout(() => reject(new Error(`Chrome timed out on ${method}.`)), 10_000);
         pending.set(id, { resolve, reject });
-        chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+        write(JSON.stringify({ id, method, params, sessionId }));
       });
     } finally {
       clearTimeout(timer);
@@ -72,9 +49,13 @@ export async function launchChrome() {
         return result.value;
       }
       await command('Accessibility.enable');
+      if (headers) {
+        await command('Network.enable');
+        await command('Network.setExtraHTTPHeaders', { headers });
+      }
       const navigation = await command('Page.navigate', { url });
       if (navigation.errorText) throw new Error(navigation.errorText);
-      for (let attempt = 0; attempt < 80; attempt++) {
+      for (let attempt = 0; attempt < 120; attempt++) {
         const ready = await evaluate('document.querySelector("[data-flight-app]") !== null').catch((error) => {
           if (!/execution context|target navigated/i.test(error.message)) throw error;
           return false;
@@ -82,9 +63,41 @@ export async function launchChrome() {
         if (ready) {
           return { command, evaluate, close: () => send('Target.closeTarget', { targetId }) };
         }
-        await delay(100);
+        await delay(100, undefined, { signal });
       }
-      throw new Error('Flight booking sandbox did not render in Chrome.');
+      throw new Error('Flight booking sandbox did not render in Chromium.');
+    },
+    close,
+  };
+}
+
+export async function launchChrome() {
+  const profile = await mkdtemp(join(tmpdir(), 'flight-lab-chrome-'));
+  const executable = process.env.CHROME_BIN || (process.platform === 'darwin'
+    ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    : 'google-chrome');
+  const { OPENAI_API_KEY, AGENT_API_KEY, ...browserEnv } = process.env;
+  const chrome = spawn(executable, [
+    ...(process.env.CHROME_HEADED === '1' ? [] : ['--headless']),
+    '--no-first-run', '--disable-background-networking', '--window-size=1100,780',
+    '--remote-debugging-pipe', `--user-data-dir=${profile}`, 'about:blank',
+  ], { env: browserEnv, stdio: ['ignore', 'ignore', 'inherit', 'pipe', 'pipe'] });
+
+  const exited = new Promise((resolve) => chrome.once('close', resolve));
+  return createChromeClient({
+    write: (message) => chrome.stdio[3].write(message + '\0'),
+    subscribe(onMessage, onError) {
+      chrome.once('error', onError);
+      chrome.once('close', (code, signal) => onError(new Error(`Chrome closed (${signal ?? `exit ${code}`}).`)));
+      chrome.stdio[3].on('error', onError);
+      chrome.stdio[4].on('error', onError);
+      let buffer = '';
+      chrome.stdio[4].setEncoding('utf8');
+      chrome.stdio[4].on('data', (chunk) => {
+        const messages = (buffer + chunk).split('\0');
+        buffer = messages.pop();
+        for (const message of messages) onMessage(message);
+      });
     },
     async close() {
       chrome.kill();
@@ -99,5 +112,51 @@ export async function launchChrome() {
         console.warn(`Could not remove temporary Chrome profile ${profile}: ${error.message}`);
       }
     },
-  };
+  });
+}
+
+export async function connectHostedChrome(endpoint, { signal, headers }) {
+  signal.throwIfAborted();
+  const socket = new WebSocket(endpoint);
+  try {
+    await new Promise((resolve, reject) => {
+      const startup = AbortSignal.any([signal, AbortSignal.timeout(15_000)]);
+      const listeners = new AbortController();
+      function finish(error) {
+        listeners.abort();
+        if (error) reject(error);
+        else resolve();
+      }
+      startup.addEventListener('abort', () => finish(startup.reason), { signal: listeners.signal });
+      socket.addEventListener('open', () => finish(), { signal: listeners.signal });
+      socket.addEventListener('error', () => finish(new Error('Could not connect to hosted Chromium.')), { signal: listeners.signal });
+      socket.addEventListener('close', () => finish(new Error('Hosted Chromium disconnected during startup.')), { signal: listeners.signal });
+    });
+  } catch (error) {
+    socket.close();
+    throw error;
+  }
+
+  return createChromeClient({
+    signal,
+    headers,
+    write: (message) => socket.send(message),
+    subscribe(onMessage, onError) {
+      socket.addEventListener('message', (event) => onMessage(event.data));
+      socket.addEventListener('error', () => onError(new Error('Hosted Chromium connection failed.')));
+      socket.addEventListener('close', () => {
+        signal.removeEventListener('abort', onAbort);
+        onError(new Error('Hosted Chromium disconnected.'));
+      });
+      function onAbort() {
+        onError(signal.reason);
+        socket.close();
+      }
+      signal.addEventListener('abort', onAbort, { once: true });
+      if (signal.aborted) onAbort();
+    },
+    async close() {
+      socket.close();
+    },
+  });
 }

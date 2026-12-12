@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/flight-comparison.mjs": {
+      "maxDuration": 120,
+      "supportsCancellation": true
+    }
+  }
+}

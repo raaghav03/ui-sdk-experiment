@@ -2,3 +2,8 @@
 comparison-results/
 node_modules/
 dist/
+/flight-lab-*.mp4
+/flight-lab-dropdown.png
+/linkedin-drafts.md
+/scripts/create-video.swift
+/scripts/flight-video/

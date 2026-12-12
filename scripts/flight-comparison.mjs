@@ -52,11 +52,11 @@ async function smoke(path, mode) {
   }
 }
 
-export async function runFlightComparison(url, { smoke: fixed, config, onEvent, signal, sdkFirst = false }) {
+export async function runFlightComparison(url, { smoke: fixed, config, onEvent, signal, sdkFirst = false, openBrowser = launchChrome, saveTraces = true }) {
   if (!fixed && (!config.apiKey || !config.model)) throw new Error('Set OPENAI_API_KEY (or AGENT_API_KEY) and AGENT_MODEL in .env.local to run with AI.');
-  const chrome = await launchChrome();
+  const chrome = await openBrowser();
   const results = [];
-  const traceDir = fixed ? null : join('comparison-results', `flight-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+  const traceDir = fixed || !saveTraces ? null : join('comparison-results', `flight-${new Date().toISOString().replace(/[:.]/g, '-')}`);
   try {
     const paths = sdkFirst ? [['sdk', sdkPath], ['browser', browserPath]] : [['browser', browserPath], ['sdk', sdkPath]];
     for (const [mode, factory] of paths) {
@@ -94,6 +94,7 @@ export async function runFlightComparison(url, { smoke: fixed, config, onEvent, 
           if (fixed) await smoke(path, mode);
           else await runModel(path, trace, config, log, signal, 'You operate a fictional flight booking sandbox. Use only the supplied tools. Read the interface, follow the task, and verify the result. Stop at review.');
         } catch (failure) { error = failure.message; }
+        signal.throwIfAborted();
         const actual = await state(page);
         const success = !error && Object.entries(expected).every(([key, value]) => actual[key] === value);
         const result = { mode, success, actual, error, elapsedMs: Math.max(0, Math.round(performance.now() - start - (captureMs - initialCapture))), rounds: trace.rounds.length, calls: trace.calls.length };
@@ -106,7 +107,7 @@ export async function runFlightComparison(url, { smoke: fixed, config, onEvent, 
         }
         results.push(result);
         log({ type: 'path-finish', ...result });
-      } finally { await page.close(); }
+      } finally { if (!signal.aborted) await page.close(); }
     }
     return { smoke: fixed, results, runOrder: sdkFirst ? ['sdk', 'browser'] : ['browser', 'sdk'] };
   } finally { await chrome.close(); }
