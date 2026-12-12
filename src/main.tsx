@@ -1,7 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, useLocation } from 'react-router';
+import { inject } from '@vercel/analytics';
 import './flight-lab.css';
+
+inject();
 
 const PublicStudy = lazy(async () => ({
   default: (await import('./public-study.tsx')).PublicStudy,
