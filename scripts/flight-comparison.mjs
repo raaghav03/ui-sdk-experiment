@@ -62,16 +62,23 @@ export async function runFlightComparison(url, { smoke: fixed, config, onEvent, 
     for (const [mode, factory] of paths) {
       signal.throwIfAborted();
       const log = (event) => onEvent({ ...event, mode });
-      log({ type: 'path-start' });
+      log({ type: 'path-opening' });
       const page = await chrome.openPage(new URL(`?app=flight&comparison=${mode}`, url).href);
       try {
+        log({ type: 'path-start' });
         let captureMs = 0;
+        let captureAvailable = true;
         async function capture(label) {
+          if (!captureAvailable) return;
           const started = performance.now();
           try {
             await page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
             const { data } = await page.command('Page.captureScreenshot', { format: 'jpeg', quality: 65 });
             log({ type: 'chrome-frame', label, image: `data:image/jpeg;base64,${data}` });
+          } catch {
+            signal.throwIfAborted();
+            captureAvailable = false;
+            log({ type: 'chrome-frame-error' });
           } finally { captureMs += performance.now() - started; }
         }
         await capture('Starting flight search');

@@ -47,7 +47,10 @@ export default {
     endpoint.searchParams.set('timeout', String(deadlineMs));
     endpoint.searchParams.set('launch', JSON.stringify({ args: ['--window-size=1100,780'] }));
 
-    const target = new URL(`https://${env.VERCEL_URL}`);
+    const host = env.VERCEL_ENV === 'production'
+      ? env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL
+      : env.VERCEL_URL;
+    const target = new URL(`https://${host}`);
     const headers = env.VERCEL_AUTOMATION_BYPASS_SECRET
       ? { 'x-vercel-protection-bypass': env.VERCEL_AUTOMATION_BYPASS_SECRET }
       : undefined;
@@ -73,7 +76,7 @@ export default {
           send({ type: 'done', data });
         } catch (error) {
           if (!clientSignal.aborted) {
-            console.error('Hosted flight comparison failed:', error.name);
+            console.error('Hosted flight comparison failed:', error.name, error.cause ?? '');
             send({
               type: 'error',
               error: deadline.aborted

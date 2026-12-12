@@ -13,10 +13,21 @@ function createChromeClient({ write, subscribe, close, signal, headers }) {
     for (const { reject } of pending.values()) reject(error);
   };
   subscribe((message) => {
-    const { id, result, error } = JSON.parse(message);
+    let reply;
+    try {
+      reply = JSON.parse(message);
+    } catch {
+      fail(new Error('Chromium sent an unreadable DevTools message.'));
+      return;
+    }
+    if (!reply || typeof reply !== 'object') {
+      fail(new Error('Chromium sent an invalid DevTools message.'));
+      return;
+    }
+    const { id, result, error } = reply;
     const request = pending.get(id);
     if (!request) return;
-    if (error) request.reject(new Error(error.message));
+    if (error) request.reject(new Error(error.message, { cause: request.method }));
     else request.resolve(result);
   }, fail);
   async function send(method, params = {}, sessionId) {
@@ -27,7 +38,7 @@ function createChromeClient({ write, subscribe, close, signal, headers }) {
     try {
       return await new Promise((resolve, reject) => {
         timer = setTimeout(() => reject(new Error(`Chrome timed out on ${method}.`)), 10_000);
-        pending.set(id, { resolve, reject });
+        pending.set(id, { method, resolve, reject });
         write(JSON.stringify({ id, method, params, sessionId }));
       });
     } finally {
@@ -53,6 +64,7 @@ function createChromeClient({ write, subscribe, close, signal, headers }) {
         await command('Network.enable');
         await command('Network.setExtraHTTPHeaders', { headers });
       }
+      await command('Page.bringToFront');
       const navigation = await command('Page.navigate', { url });
       if (navigation.errorText) throw new Error(navigation.errorText);
       for (let attempt = 0; attempt < 120; attempt++) {
@@ -118,6 +130,7 @@ export async function launchChrome() {
 export async function connectHostedChrome(endpoint, { signal, headers }) {
   signal.throwIfAborted();
   const socket = new WebSocket(endpoint);
+  socket.binaryType = 'arraybuffer';
   try {
     await new Promise((resolve, reject) => {
       const startup = AbortSignal.any([signal, AbortSignal.timeout(15_000)]);
@@ -142,7 +155,9 @@ export async function connectHostedChrome(endpoint, { signal, headers }) {
     headers,
     write: (message) => socket.send(message),
     subscribe(onMessage, onError) {
-      socket.addEventListener('message', (event) => onMessage(event.data));
+      socket.addEventListener('message', ({ data }) => {
+        onMessage(typeof data === 'string' ? data : Buffer.from(data).toString('utf8'));
+      });
       socket.addEventListener('error', () => onError(new Error('Hosted Chromium connection failed.')));
       socket.addEventListener('close', () => {
         signal.removeEventListener('abort', onAbort);

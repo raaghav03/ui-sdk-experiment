@@ -9,7 +9,9 @@ function label(event: Event) {
   if (event.type === 'tool-result') return `${event.name} returned`;
   if (event.type === 'model-request') return `Model request ${event.round}`;
   if (event.type === 'model-response') return `Model response ${event.round}`;
-  if (event.type === 'path-start') return 'Opened a fresh Chrome tab';
+  if (event.type === 'path-opening') return 'Opening flight search in Chromium';
+  if (event.type === 'path-start') return 'Flight search is ready';
+  if (event.type === 'chrome-frame-error') return 'Chrome screenshots unavailable for this run';
   if (event.type === 'path-finish') return event.success ? 'Final state verified' : 'Final state did not match';
   return event.type;
 }
@@ -54,9 +56,10 @@ export function FlightComparison() {
     reset();
     setFixed(smoke);
 
+    const deadline = import.meta.env.PROD ? AbortSignal.timeout(smoke ? 55_000 : 125_000) : undefined;
     try {
       const headers = !smoke && runCode ? { Authorization: `Bearer ${runCode}` } : undefined;
-      const response = await fetch(`/api/flight-comparison?smoke=${smoke ? '1' : '0'}`, { method: 'POST', headers });
+      const response = await fetch(`/api/flight-comparison?smoke=${smoke ? '1' : '0'}`, { method: 'POST', headers, signal: deadline });
       if (!response.ok || !response.body) {
         const detail = await response.json().catch(() => ({}));
         throw new Error(detail.error || `Could not start comparison (HTTP ${response.status}).`);
@@ -88,7 +91,7 @@ export function FlightComparison() {
       handleLine(buffer);
       if (!completed) throw new Error('The comparison ended before returning a result.');
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Comparison failed.');
+      setError(deadline?.aborted ? 'The hosted comparison timed out.' : failure instanceof Error ? failure.message : 'Comparison failed.');
     } finally {
       setPending(false);
     }
