@@ -1,9 +1,48 @@
+import { setTimeout as delay } from 'node:timers/promises';
+
 export function modelConfig(env) {
   return {
     model: env.AGENT_MODEL || 'gpt-6-luna',
     apiKey: env.AGENT_API_KEY || env.OPENAI_API_KEY,
     baseUrl: (env.AGENT_API_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, ''),
   };
+}
+
+async function requestCompletion(url, options, signal, onRetry) {
+  const send = async () => {
+    const timeout = AbortSignal.timeout(15_000);
+    const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    const response = await fetch(url, { ...options, signal: requestSignal });
+    const data = await response.json().catch((error) => {
+      requestSignal.throwIfAborted();
+      if (response.ok) throw error;
+      return {};
+    });
+    return { response, data };
+  };
+
+  let first;
+  try {
+    first = await send();
+  } catch (error) {
+    signal?.throwIfAborted();
+    if (error.name !== 'TimeoutError' && !(error instanceof TypeError)) throw error;
+  }
+  let waitMs = 750;
+  if (first) {
+    const { status } = first.response;
+    const retryable = (status === 429 && first.data?.error?.code !== 'insufficient_quota')
+      || [500, 502, 503, 504].includes(status);
+    if (!retryable) return first;
+    const retryAfter = first.response.headers.get('Retry-After');
+    if (retryAfter !== null) {
+      waitMs = /^\d+$/.test(retryAfter) ? Number(retryAfter) * 1_000 : Date.parse(retryAfter) - Date.now();
+      if (!Number.isFinite(waitMs) || waitMs > 5_000) return first;
+    }
+  }
+  await delay(Math.max(0, waitMs), undefined, { signal });
+  onRetry();
+  return send();
 }
 
 export async function runModel(path, trace, { model, apiKey, baseUrl }, log, signal, system) {
@@ -20,19 +59,16 @@ export async function runModel(path, trace, { model, apiKey, baseUrl }, log, sig
     log({ type: 'model-request', round, model });
     const request = { round };
     trace.rounds.push(request);
-    const response = await fetch(`${baseUrl}/chat/completions`, {
+    const { response, data } = await requestCompletion(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, messages, tools, max_completion_tokens: 1024, store: false, ...(model === 'gpt-6-luna' ? { reasoning_effort: 'none' } : {}) }),
-      signal: AbortSignal.any([AbortSignal.timeout(60_000), ...(signal ? [signal] : [])]),
-    });
+    }, signal, () => log({ type: 'model-retry', round, model }));
     request.httpStatus = response.status;
     if (!response.ok) {
       log({ ...request, type: 'model-response' });
-      const error = await response.json().catch(() => ({}));
-      throw new Error(`Model request rejected (HTTP ${response.status}, ${error.error?.code ?? 'unknown error'}).`);
+      throw new Error(`Model request rejected (HTTP ${response.status}, ${data?.error?.code ?? 'unknown error'}).`);
     }
-    const data = await response.json();
     const choice = data.choices?.[0];
     Object.assign(request, { model: data.model, finishReason: choice?.finish_reason, usage: data.usage });
     log({ ...request, type: 'model-response' });

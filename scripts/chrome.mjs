@@ -30,18 +30,22 @@ function createChromeClient({ write, subscribe, close, signal, headers }) {
     if (error) request.reject(new Error(error.message, { cause: request.method }));
     else request.resolve(result);
   }, fail);
-  async function send(method, params = {}, sessionId) {
+  async function send(method, params = {}, sessionId, timeoutMs = 10_000) {
     signal?.throwIfAborted();
     if (failure) throw failure;
     const id = ++sequence;
     let timer;
+    let abort;
     try {
       return await new Promise((resolve, reject) => {
-        timer = setTimeout(() => reject(new Error(`Chrome timed out on ${method}.`)), 10_000);
+        abort = () => reject(signal.reason);
+        signal?.addEventListener('abort', abort, { once: true });
+        timer = setTimeout(() => reject(new Error(`Chrome timed out on ${method}.`)), timeoutMs);
         pending.set(id, { method, resolve, reject });
         write(JSON.stringify({ id, method, params, sessionId }));
       });
     } finally {
+      signal?.removeEventListener('abort', abort);
       clearTimeout(timer);
       pending.delete(id);
     }
@@ -51,11 +55,11 @@ function createChromeClient({ write, subscribe, close, signal, headers }) {
     async openPage(url) {
       const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
-      const command = (method, params) => send(method, params, sessionId);
-      async function evaluate(expression) {
+      const command = (method, params, timeoutMs) => send(method, params, sessionId, timeoutMs);
+      async function evaluate(expression, timeoutMs) {
         const { result, exceptionDetails } = await command('Runtime.evaluate', {
           expression, awaitPromise: true, returnByValue: true,
-        });
+        }, timeoutMs);
         if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
         return result.value;
       }
@@ -87,7 +91,7 @@ function createChromeClient({ write, subscribe, close, signal, headers }) {
   };
 }
 
-export async function launchChrome() {
+export async function launchChrome({ signal } = {}) {
   const profile = await mkdtemp(join(tmpdir(), 'flight-lab-chrome-'));
   const executable = process.env.CHROME_BIN || (process.platform === 'darwin'
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -101,6 +105,7 @@ export async function launchChrome() {
 
   const exited = new Promise((resolve) => chrome.once('close', resolve));
   return createChromeClient({
+    signal,
     write: (message) => chrome.stdio[3].write(message + '\0'),
     subscribe(onMessage, onError) {
       chrome.once('error', onError);

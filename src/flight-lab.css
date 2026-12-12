@@ -80,6 +80,8 @@
   .experiment-intro strong { @apply font-semibold text-[#201f1d]; }
   .experiment-controls { @apply mt-3 flex flex-wrap gap-2; }
   .experiment-feedback { @apply mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-[#6a6861]; }
+  .experiment-notes { @apply flex flex-wrap items-center gap-x-3 gap-y-1; }
+  @media (min-width: 641px) { .experiment-notes > :last-child { @apply border-l border-stroke pl-3; } }
   .experiment-status { @apply text-ink; }
   .run-grid { @apply mt-3 grid grid-cols-2 gap-4; }
   .run-heading { @apply flex items-center justify-between gap-2; }
@@ -89,10 +91,10 @@
   .run-status { @apply rounded-full bg-[#f7e7de] px-3 py-1 font-mono text-[11px] text-[#854025]; }
   .run-sdk .run-status { @apply bg-[#ddf1e0] text-[#126332]; }
   .run-description { @apply mt-2 min-h-[40px] text-xs leading-relaxed text-[#4b4944]; }
-  .run-screen { @apply mt-2 overflow-hidden rounded-xl border border-[#deddd7] bg-[#f4f3ef]; }
-  .run-screen img { @apply block h-[clamp(120px,20vh,205px)] w-full object-contain; }
-  .run-screen figcaption { @apply border-t border-[#deddd7] px-3 py-1 text-[10px] text-[#68665f]; }
-  .screen-empty { @apply flex h-[clamp(120px,20vh,205px)] flex-col items-center justify-center px-6 text-center; }
+  .run-screen { @apply mt-2 overflow-hidden rounded-xl border border-[#deddd7] bg-[#f4f3ef]; --preview-height: clamp(120px, 20vh, 205px); }
+  .run-screen img { @apply block w-full object-contain; height: var(--preview-height); }
+  .run-screen figcaption { @apply truncate border-t border-[#deddd7] px-3 py-1 text-[10px] leading-[15px] text-[#68665f]; }
+  .screen-empty { @apply flex flex-col items-center justify-center px-6 text-center; height: calc(var(--preview-height) + 24px); }
   .screen-empty span, .run-log-heading { @apply font-mono text-[10px] tracking-[.1em] text-[#747169]; }
   .screen-empty p { @apply mt-2 max-w-[210px] text-sm text-[#77746d]; }
   .run-log-heading { @apply mt-3 mb-2; }
@@ -100,11 +102,10 @@
   .run-log { @apply h-[clamp(80px,13vh,150px)] overflow-auto; }
   .run-event { @apply border-b border-[#efede7] py-1 text-xs; }
   .run-event summary { @apply flex cursor-pointer items-center gap-2; }
-  .event-badge { @apply inline-block min-w-10 rounded bg-[#eae9e4] px-1.5 py-1 text-center font-mono text-[10px] text-[#56544e]; }
+  .event-badge { @apply min-w-10 rounded bg-[#eae9e4] px-1.5 py-1 text-center font-mono text-[10px] text-[#56544e]; }
   .event-model-request, .event-model-response { @apply bg-[#dff1e1] text-[#146b36]; }
   .run-event pre { @apply mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-all rounded bg-[#24231f] p-3 font-mono text-[10px] text-white; }
   .log-empty { @apply pt-2 text-sm text-[#8a877e]; }
-  .run-error { @apply py-2 text-xs text-[#a12c25]; }
   .run-metrics { @apply mt-2 grid grid-cols-4 gap-2 border-t border-[#deddd7] pt-2; }
   .run-metrics strong { @apply block text-xl tracking-tight; }
   .run-metrics span { @apply text-[11px] text-[#77746d]; }
@@ -192,9 +193,7 @@
     .experiment-controls > * { @apply grow; }
     .experiment-feedback { @apply mt-3 gap-y-2; }
     .run-grid { @apply mt-6 gap-4; }
-    .run-screen { @apply mt-3; }
-    .run-screen img { @apply h-[clamp(150px,52vw,248px)]; }
-    .screen-empty { @apply h-24; }
+    .run-screen { @apply mt-3; --preview-height: clamp(150px, 52vw, 248px); }
     .run-log:has(.log-empty) { @apply h-auto; }
     .run-event summary { @apply min-h-9; }
     .run-metrics { @apply grid-cols-2 gap-x-4 gap-y-2; }

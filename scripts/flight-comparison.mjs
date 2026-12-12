@@ -54,7 +54,7 @@ async function smoke(path, mode) {
 
 export async function runFlightComparison(url, { smoke: fixed, config, onEvent, signal, sdkFirst = false, openBrowser = launchChrome, saveTraces = true, firstModelBudgetMs }) {
   if (!fixed && (!config.apiKey || !config.model)) throw new Error('Set OPENAI_API_KEY (or AGENT_API_KEY) and AGENT_MODEL in .env.local to run with AI.');
-  const chrome = await openBrowser();
+  const chrome = await openBrowser({ signal });
   const results = [];
   const traceDir = fixed || !saveTraces ? null : join('comparison-results', `flight-${new Date().toISOString().replace(/[:.]/g, '-')}`);
   try {
@@ -67,18 +67,19 @@ export async function runFlightComparison(url, { smoke: fixed, config, onEvent, 
       try {
         log({ type: 'path-start' });
         let captureMs = 0;
-        let captureAvailable = true;
+        let captureFailures = 0;
         async function capture(label) {
-          if (!captureAvailable) return;
+          if (captureFailures >= 2) return;
           const started = performance.now();
           try {
-            await page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
-            const { data } = await page.command('Page.captureScreenshot', { format: 'jpeg', quality: 65 });
+            await page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))', 1_000);
+            const { data } = await page.command('Page.captureScreenshot', { format: 'jpeg', quality: 65 }, 2_500);
             log({ type: 'chrome-frame', label, image: `data:image/jpeg;base64,${data}` });
+            captureFailures = 0;
           } catch {
             signal.throwIfAborted();
-            captureAvailable = false;
-            log({ type: 'chrome-frame-error' });
+            captureFailures++;
+            if (captureFailures === 2) log({ type: 'chrome-frame-error' });
           } finally { captureMs += performance.now() - started; }
         }
         await capture('Starting flight search');

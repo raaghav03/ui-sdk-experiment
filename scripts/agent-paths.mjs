@@ -6,12 +6,12 @@ export function browserPath(page, { afterClick } = {}) {
   const tools = [
     {
       name: 'read_page',
-      description: "Read this page's Chromium accessibility tree, including visible text, controls, and node IDs. Opening a dropdown reveals its options.",
+      description: "Read this page's Chromium accessibility tree, including visible text, controls, and node IDs. Each combobox has a label, current value, and expanded state. Options belong to the currently open combobox.",
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     },
     {
       name: 'click',
-      description: 'Click one or more visible control node IDs from read_page, in order. Read the page again to discover options that a click reveals.',
+      description: 'Click one or more visible control node IDs from read_page, in order. Set dropdowns one at a time. Click a closed combobox by itself, read the page, then click the desired option by its node ID. Clicking an expanded combobox closes it without selecting a value. Read the page after choosing to confirm the value before moving to another field.',
       inputSchema: {
         type: 'object',
         properties: { nodeIds: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 8 } },
