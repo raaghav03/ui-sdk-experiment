@@ -1,0 +1,4 @@
+.env*
+comparison-results/
+node_modules/
+dist/

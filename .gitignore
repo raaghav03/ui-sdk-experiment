@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+comparison-results/
+.vercel/
+.DS_Store
+
+# Video and LinkedIn materials
+/flight-lab-*.mp4
+/flight-lab-dropdown.png
+/linkedin-drafts.md
+/scripts/create-video.swift
+/scripts/flight-video/

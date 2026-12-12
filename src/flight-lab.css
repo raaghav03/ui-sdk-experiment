@@ -1,0 +1,197 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+
+@font-face {
+  font-family: Geist;
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Courier New", monospace;
+  --color-canvas: #f2efe7;
+  --color-ink: #201e19;
+  --color-stroke: #d6d0c4;
+  --color-divider: #e6e1d5;
+  --color-muted: #635e53;
+  --color-surface: #fbf9f2;
+  --color-tint: #f0ede4;
+  --color-highlight: #e7eafe;
+  --color-brand: #2444ef;
+  --color-ready: #285a44;
+  --color-waiting: #81500a;
+}
+
+@layer base {
+  body { @apply bg-canvas font-sans text-ink; font-synthesis: none; }
+  h1, h2, h3 { @apply font-bold; }
+  a { @apply underline; }
+  button { @apply cursor-pointer; }
+  button:disabled { @apply cursor-default opacity-[.48]; }
+  button:focus-visible, select:focus-visible { @apply outline-2 outline-offset-[3px] outline-brand; }
+}
+
+@layer components {
+  .study-page, .experiment-page, .flight-page {
+    --font-mono: "Geist Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    font-family: Geist, "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .study-page { @apply mx-auto max-w-[1120px] px-6 text-[#1d1c19]; }
+  .study-header { @apply flex min-h-[76px] items-center justify-between gap-4 border-b border-stroke font-mono text-[11px] tracking-[.13em] text-muted; }
+  .study-header b { @apply px-2 text-brand; }
+  .study-header a { @apply tracking-normal; }
+  .study-hero { @apply py-16; }
+  .study-hero h1 { @apply text-[clamp(34px,7.5vw,84px)] leading-[1.06] tracking-[-.045em]; }
+  .study-hero h1 em, .study-section-heading h2 em { @apply font-semibold not-italic text-brand; }
+  .study-hero > p { @apply mt-6 max-w-[460px] text-lg text-muted; }
+  .study-jump { @apply mt-7 inline-block rounded-full bg-[#1d1c19] px-5 py-3 text-sm font-bold text-white no-underline; }
+  .study-task { @apply grid grid-cols-[110px_1fr_auto] items-center gap-4 rounded-xl bg-[#e5e9ff] px-6 py-5; }
+  .study-task > span, .study-path-label { @apply font-mono text-[11px] font-bold tracking-wider text-brand; }
+  .study-task p { @apply text-base; }
+  .study-task small { @apply text-xs text-muted; }
+  .study-paths { @apply my-5 grid grid-cols-2 gap-5; }
+  
+  .study-path-label span { @apply mr-2 text-muted; }
+  .study-paths h2 { @apply mt-5 text-[clamp(24px,3vw,34px)] leading-tight tracking-[-.04em]; }
+  .study-paths p { @apply mt-3 max-w-[420px] flex-1 text-base leading-relaxed text-muted; }
+  .study-flow { @apply mt-6 rounded-md bg-[#24231f] p-4 font-mono text-sm leading-relaxed text-[#eff0e9]; }
+  .study-flow b { @apply px-2 text-[#a6b5ff]; }
+  .study-results { @apply scroll-mt-4 py-14; }
+  .study-section-heading { @apply flex items-end justify-between gap-8; }
+  .study-section-heading h2, .study-method h2 { @apply text-[clamp(34px,5vw,52px)] leading-[1.04] tracking-[-.055em]; }
+  .study-section-heading > p { @apply max-w-[300px] text-sm leading-relaxed text-muted; }
+  .study-stat-grid { @apply mt-8 grid grid-cols-3 gap-4; }
+  .study-stat-grid strong { @apply block text-[clamp(24px,3vw,36px)] tracking-[-.05em] text-brand; }
+  .study-stat-grid span, .study-stat-grid small { @apply mt-1 block text-sm; }
+  .study-stat-grid small { @apply font-mono text-xs text-muted; }
+  .study-picker { @apply mt-10 mb-3 flex flex-wrap items-end justify-between gap-4; }
+  .study-picker h3 { @apply text-xl; }
+  .study-picker p { @apply mt-1 text-xs text-muted; }
+  .study-picker label { @apply text-xs font-bold; }
+  .study-picker select { @apply ml-2 h-10 rounded-lg border border-stroke bg-surface px-3 text-sm font-medium shadow-sm focus-visible:ring-2 focus-visible:ring-brand/30; }
+  .study-table-wrap { @apply overflow-x-auto rounded-xl border border-stroke bg-surface; }
+  .study-table { @apply w-full min-w-[620px] text-left text-sm; }
+  .study-table th, .study-table td { @apply border-b border-divider px-4 py-4; }
+  .study-table thead th { @apply font-mono text-[10px] font-normal tracking-wider text-muted; }
+  .study-table tbody th { @apply font-bold; }
+  .study-table tbody td:nth-child(2) { @apply font-bold text-ready; }
+  .study-method { @apply scroll-mt-4 border-t border-stroke py-14; }
+  .study-method > div { @apply mt-7 grid grid-cols-2 gap-x-8 gap-y-4 text-base leading-relaxed text-muted; }
+  .study-method > a { @apply mt-6 inline-block text-sm font-bold text-brand; }
+  .study-footer { @apply flex justify-between gap-4 border-t border-stroke py-6 font-mono text-[10px] text-muted; }
+  @media (max-width: 700px) { .study-hero { @apply py-10; } .study-task { @apply grid-cols-1; } .study-paths, .study-stat-grid, .study-method > div { @apply grid-cols-1; } .study-section-heading { @apply flex-col items-start; } .study-footer { @apply flex-col; } }
+  .experiment-page { @apply mx-auto max-w-[1100px] px-6 pb-6 text-[#201f1d]; }
+  .experiment-header { @apply flex min-h-[60px] items-center justify-between gap-4; }
+  .experiment-header > span { @apply font-mono text-sm tracking-[.16em] text-[#696760]; }
+  .experiment-header > div { @apply flex gap-2; }
+  .experiment-header button, .experiment-controls button { @apply rounded-full border border-[#292825] px-4 py-2 font-mono text-xs; }
+  .experiment-header .experiment-run { @apply border-[#201f1d] bg-[#201f1d] text-white; }
+  .experiment-intro h1 { @apply max-w-[800px] text-[clamp(32px,4vw,48px)] leading-[1.02] tracking-[-.055em]; }
+  .experiment-intro > p { @apply mt-3 max-w-[900px] text-sm leading-relaxed text-[#54524c]; }
+  .experiment-intro strong { @apply font-semibold text-[#201f1d]; }
+  .experiment-controls { @apply mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#6a6861]; }
+  .experiment-controls > div { @apply flex flex-wrap items-center gap-3; }
+  .experiment-controls button { @apply bg-transparent font-bold text-[#201f1d]; }
+  .experiment-status { @apply mt-2 mb-2 min-h-[16px] text-xs text-[#6a6861]; }
+  .run-grid { @apply grid grid-cols-2 gap-4; }
+  .run-card { @apply min-w-0 rounded-[16px] border border-[#dddcd7] bg-[#fdfcf9] p-4; }
+  .run-heading { @apply flex items-center justify-between gap-2; }
+  .run-heading h2 { @apply flex items-center gap-2 text-[19px] tracking-[-.04em]; }
+  .run-dot { @apply size-3 rounded-full bg-[#cf582f]; }
+  .run-sdk .run-dot { @apply bg-[#1a9851]; }
+  .run-status { @apply rounded-full bg-[#f7e7de] px-3 py-1 font-mono text-[11px] text-[#854025]; }
+  .run-sdk .run-status { @apply bg-[#ddf1e0] text-[#126332]; }
+  .run-description { @apply mt-2 min-h-[40px] text-xs leading-relaxed text-[#4b4944]; }
+  .run-screen { @apply mt-2 overflow-hidden rounded-xl border border-[#deddd7] bg-[#f4f3ef]; }
+  .run-screen img { @apply block h-[clamp(120px,20vh,205px)] w-full object-contain; }
+  .run-screen figcaption { @apply border-t border-[#deddd7] px-3 py-1 text-[10px] text-[#68665f]; }
+  .screen-empty { @apply flex h-[clamp(120px,20vh,205px)] flex-col items-center justify-center px-6 text-center; }
+  .screen-empty span, .run-log-heading { @apply font-mono text-[10px] tracking-[.1em] text-[#747169]; }
+  .screen-empty p { @apply mt-2 max-w-[210px] text-sm text-[#77746d]; }
+  .run-log-heading { @apply mt-3 mb-2; }
+  .run-log-heading span { @apply px-1; }
+  .run-log { @apply h-[clamp(80px,13vh,150px)] overflow-auto; }
+  .run-event { @apply border-b border-[#efede7] py-1 text-xs; }
+  .run-event summary { @apply flex cursor-pointer items-center gap-2; }
+  .event-badge { @apply inline-block min-w-10 rounded bg-[#eae9e4] px-1.5 py-1 text-center font-mono text-[10px] text-[#56544e]; }
+  .event-model-request, .event-model-response { @apply bg-[#dff1e1] text-[#146b36]; }
+  .run-event pre { @apply mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-all rounded bg-[#24231f] p-3 font-mono text-[10px] text-white; }
+  .log-empty { @apply pt-2 text-sm text-[#8a877e]; }
+  .run-error { @apply py-2 text-xs text-[#a12c25]; }
+  .run-metrics { @apply mt-2 grid grid-cols-4 gap-2 border-t border-[#deddd7] pt-2; }
+  .run-metrics strong { @apply block text-xl tracking-tight; }
+  .run-metrics span { @apply text-[11px] text-[#77746d]; }
+  .experiment-footer { @apply mt-4; }
+  .experiment-footer > p { @apply font-mono text-xs tracking-wider text-[#77746d]; }
+  .experiment-footer > div { @apply mt-3 grid grid-cols-4 gap-4; }
+  .experiment-footer section { @apply border-t-2 border-[#302f2b] pt-2; }
+  .experiment-footer h3 { @apply text-sm; }
+  .experiment-footer section p { @apply mt-2 text-xs leading-relaxed text-[#625f59]; }
+  .experiment-footer > p:last-child { @apply mt-5 normal-case tracking-normal; }
+  @media (max-width: 760px) { .experiment-page { @apply px-4; } .experiment-header { @apply flex-wrap py-4; } .run-grid { @apply grid-cols-1; } .experiment-footer > div { @apply grid-cols-2; } .run-description { @apply min-h-0; } }
+  .flight-page { @apply mx-auto max-w-[1320px] px-6 pb-16; }
+  .flight-page[data-flight-app] .flight-header, .flight-page[data-flight-app] .flight-intro { @apply hidden; }
+  .flight-page[data-flight-app] .flight-layout { @apply block pt-4; }
+  .flight-header { @apply flex min-h-[72px] items-center justify-between gap-3 border-b border-stroke text-sm; }
+  .flight-header strong { @apply text-lg tracking-tight; }
+  .flight-header > span { @apply font-mono text-[10px] tracking-widest text-muted; }
+  .flight-intro { @apply flex items-end justify-between gap-8 py-10; }
+  .flight-intro h1 { @apply text-[clamp(38px,5vw,64px)] leading-[1] tracking-[-.06em]; }
+  .flight-intro h1 em { @apply font-normal text-brand; font-family: Georgia, serif; }
+  .flight-intro > div > p:last-child { @apply mt-4 text-muted; }
+  .flight-brief { @apply max-w-[320px] border-l-2 border-brand pl-4; }
+  .flight-brief span { @apply font-mono text-[10px] font-bold tracking-widest text-brand; }
+  .flight-brief p { @apply mt-2 text-sm leading-relaxed; }
+  .flight-layout { @apply grid grid-cols-[minmax(0,1fr)_300px] items-start gap-5; }
+  .flight-app, .flight-side { @apply rounded-xl border border-stroke bg-surface p-6; }
+  .flight-app-head { @apply flex items-start justify-between gap-3; }
+  .flight-app-head span { @apply font-mono text-[10px] font-bold tracking-widest text-muted; }
+  .flight-app-head h2 { @apply mt-3 text-2xl tracking-tight; }
+  .flight-search { @apply mt-6 grid grid-cols-[1fr_1fr_1.2fr_auto] items-end gap-3; }
+  .flight-search .primary { @apply min-h-[41px] whitespace-nowrap px-5; }
+  .flight-results { @apply mt-8 border-t border-stroke pt-6; }
+  .flight-results-heading { @apply mb-4 flex items-end justify-between; }
+  .flight-results-heading h3 { @apply text-xl; }
+  .flight-results-heading > span { @apply text-xs text-muted; }
+  .flight-option { @apply mb-2 flex items-center justify-between gap-3 rounded-lg border border-stroke p-4; }
+  .flight-option p { @apply mt-1 text-xs text-muted; }
+  .flight-option > div:last-child { @apply flex items-center gap-4; }
+  .flight-selected { @apply border-brand bg-highlight; }
+  .flight-select { @apply rounded-md border border-brand px-3 py-2 text-xs font-bold text-brand; }
+  .flight-review { @apply mt-5 grid gap-3 rounded-lg bg-tint p-4; }
+  .flight-review > p { @apply text-sm leading-relaxed; }
+  .flight-side h2 { @apply mb-5 text-2xl tracking-tight; }
+  .flight-method { @apply border-t border-stroke py-4 text-sm; }
+  .flight-method p, .flight-note p { @apply mt-1 text-xs leading-relaxed text-muted; }
+  .flight-note { @apply mt-2 rounded-md bg-highlight p-4 text-sm; }
+  .flight-snapshot { @apply mt-3 max-h-80 overflow-auto rounded-md bg-[#242520] p-3 font-mono text-[10px] text-white; }
+  @media (max-width: 900px) { .flight-layout { @apply grid-cols-1; } .flight-search { @apply grid-cols-2; } }
+  @media (max-width: 600px) { .flight-intro { @apply flex-col items-start; } .flight-header > span { @apply hidden; } .flight-app, .flight-side { @apply p-4; } .flight-option > div:last-child { @apply flex-col items-end gap-1; } }
+  .eyebrow { @apply mb-3 font-mono text-[11px] font-bold tracking-widest text-brand; }
+
+  .field-label { @apply text-[13px] font-semibold; }
+  .field-input { @apply min-h-[41px] w-full rounded-[5px] border border-stroke bg-surface px-[11px] py-2 text-sm; }
+  button.field-input { @apply flex items-center justify-between text-left; }
+  .field-menu { @apply z-[2] rounded-[5px] border border-stroke bg-surface p-1 shadow-[0_5px_15px_#241c151c]; }
+  .field-option { @apply cursor-pointer px-3 py-2 text-sm; }
+  .field-option[data-highlighted] { @apply bg-highlight; }
+  .field-option[data-selected] { @apply font-bold; }
+
+  .primary { @apply flex min-h-10 w-full items-center justify-between rounded-[5px] border border-[#213bdf] bg-brand px-3 py-2 text-[13px] font-[650] text-white; }
+  .primary:hover:not(:disabled) { @apply bg-[#1b34be]; }
+}
+
+.study-paths > [data-slot="card"]:nth-child(2) {
+  background: #f0f2ff;
+  border-color: #bbc6ff;
+}

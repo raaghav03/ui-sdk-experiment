@@ -1,0 +1,212 @@
+[
+  {
+    "order": "browser-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 37440,
+        "calls": 24,
+        "rounds": 24,
+        "tokens": 161538,
+        "cost": 0.003570895
+      },
+      "sdk": {
+        "success": true,
+        "ms": 11402,
+        "calls": 7,
+        "rounds": 8,
+        "tokens": 17707,
+        "cost": 0.00031740999999999996
+      }
+    }
+  },
+  {
+    "order": "browser-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 29941,
+        "calls": 16,
+        "rounds": 17,
+        "tokens": 89594,
+        "cost": 0.00267039
+      },
+      "sdk": {
+        "success": true,
+        "ms": 11077,
+        "calls": 7,
+        "rounds": 8,
+        "tokens": 17722,
+        "cost": 0.00032491
+      }
+    }
+  },
+  {
+    "order": "browser-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 30207,
+        "calls": 17,
+        "rounds": 17,
+        "tokens": 107987,
+        "cost": 0.00299678
+      },
+      "sdk": {
+        "success": true,
+        "ms": 14570,
+        "calls": 8,
+        "rounds": 9,
+        "tokens": 21483,
+        "cost": 0.00038494
+      }
+    }
+  },
+  {
+    "order": "browser-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 26928,
+        "calls": 15,
+        "rounds": 16,
+        "tokens": 86779,
+        "cost": 0.00248914
+      },
+      "sdk": {
+        "success": true,
+        "ms": 11772,
+        "calls": 7,
+        "rounds": 8,
+        "tokens": 18016,
+        "cost": 0.00046025
+      }
+    }
+  },
+  {
+    "order": "browser-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 26123,
+        "calls": 14,
+        "rounds": 15,
+        "tokens": 82754,
+        "cost": 0.0025710299999999998
+      },
+      "sdk": {
+        "success": true,
+        "ms": 14016,
+        "calls": 9,
+        "rounds": 10,
+        "tokens": 24596,
+        "cost": 0.000428185
+      }
+    }
+  },
+  {
+    "order": "sdk-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 24153,
+        "calls": 18,
+        "rounds": 17,
+        "tokens": 90160,
+        "cost": 0.0024190550000000003
+      },
+      "sdk": {
+        "success": true,
+        "ms": 9954,
+        "calls": 5,
+        "rounds": 6,
+        "tokens": 11616,
+        "cost": 0.00024567
+      }
+    }
+  },
+  {
+    "order": "sdk-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 23446,
+        "calls": 18,
+        "rounds": 17,
+        "tokens": 90155,
+        "cost": 0.0011146399999999999
+      },
+      "sdk": {
+        "success": true,
+        "ms": 17089,
+        "calls": 9,
+        "rounds": 10,
+        "tokens": 25823,
+        "cost": 0.000498615
+      }
+    }
+  },
+  {
+    "order": "sdk-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 18889,
+        "calls": 15,
+        "rounds": 15,
+        "tokens": 97591,
+        "cost": 0.00287313
+      },
+      "sdk": {
+        "success": true,
+        "ms": 15643,
+        "calls": 7,
+        "rounds": 8,
+        "tokens": 17834,
+        "cost": 0.00041173
+      }
+    }
+  },
+  {
+    "order": "sdk-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 23455,
+        "calls": 17,
+        "rounds": 17,
+        "tokens": 107997,
+        "cost": 0.0027207200000000003
+      },
+      "sdk": {
+        "success": true,
+        "ms": 18663,
+        "calls": 10,
+        "rounds": 11,
+        "tokens": 29324,
+        "cost": 0.0005398050000000001
+      }
+    }
+  },
+  {
+    "order": "sdk-first",
+    "runs": {
+      "browser": {
+        "success": true,
+        "ms": 26229,
+        "calls": 18,
+        "rounds": 18,
+        "tokens": 111062,
+        "cost": 0.003052375
+      },
+      "sdk": {
+        "success": true,
+        "ms": 10715,
+        "calls": 7,
+        "rounds": 8,
+        "tokens": 17730,
+        "cost": 0.00032890999999999997
+      }
+    }
+  }
+]
