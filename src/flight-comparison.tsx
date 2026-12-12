@@ -42,7 +42,6 @@ export function FlightComparison() {
   const [frames, setFrames] = useState<ChromeFrame[]>([]);
   const [results, setResults] = useState<Result[]>([]);
   const [fixed, setFixed] = useState(true);
-  const [runCode, setRunCode] = useState('');
 
   function reset() {
     setError('');
@@ -58,8 +57,7 @@ export function FlightComparison() {
 
     const deadline = import.meta.env.PROD ? AbortSignal.timeout(smoke ? 55_000 : 125_000) : undefined;
     try {
-      const headers = !smoke && runCode ? { Authorization: `Bearer ${runCode}` } : undefined;
-      const response = await fetch(`/api/flight-comparison?smoke=${smoke ? '1' : '0'}`, { method: 'POST', headers, signal: deadline });
+      const response = await fetch(`/api/flight-comparison?smoke=${smoke ? '1' : '0'}`, { method: 'POST', signal: deadline });
       if (!response.ok || !response.body) {
         const detail = await response.json().catch(() => ({}));
         throw new Error(detail.error || `Could not start comparison (HTTP ${response.status}).`);
@@ -101,8 +99,6 @@ export function FlightComparison() {
     <div className="experiment-intro"><h1>Same task. Two ways<br />an agent gets it done.</h1><p>Find the cheapest <strong>nonstop</strong> flight from <strong>Mumbai → Goa</strong> on <strong>19 Jan</strong> with a checked bag. Stop at review.</p></div>
     <div className="experiment-controls"><div>
       <button type="button" disabled={pending} onClick={() => run(false)}>Run with AI ↗</button>
-      {import.meta.env.PROD && <label>AI run code <input className="rounded border border-stroke px-2 py-1" type="password" autoComplete="off" value={runCode} onChange={(event) => setRunCode(event.target.value)} /></label>}
-      <span>API charges apply</span>
     </div><p>Fictional flights · No booking or payment</p></div>
     <p className="experiment-status" role="status">{error || (pending ? 'Running the browser path first, then UI SDK…' : results.length ? (fixed ? 'Fixed-step driver check complete · no model used' : 'AI comparison complete') : 'Start a fixed-step demo, or let a model choose the actions.')}</p>
     <div className="run-grid">{(['browser', 'sdk'] as const).map((mode) => <RunPanel key={mode} mode={mode} events={events} frames={frames} result={results.find((item) => item.mode === mode)} pending={pending} fixed={fixed} />)}</div>

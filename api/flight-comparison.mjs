@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { connectHostedChrome } from '../scripts/chrome.mjs';
 import { runFlightComparison } from '../scripts/flight-comparison.mjs';
 import { modelConfig } from '../scripts/model.mjs';
@@ -7,11 +6,6 @@ const cacheHeaders = { 'Cache-Control': 'no-store' };
 
 function errorResponse(status, error, headers = {}) {
   return Response.json({ error }, { status, headers: { ...cacheHeaders, ...headers } });
-}
-
-function authorized(request, code) {
-  const hash = (value) => createHash('sha256').update(value).digest();
-  return timingSafeEqual(hash(request.headers.get('Authorization') ?? ''), hash(`Bearer ${code}`));
 }
 
 export default {
@@ -31,11 +25,8 @@ export default {
 
     const env = process.env;
     const config = modelConfig(env);
-    if (!fixed && (!config.apiKey || !env.FLIGHT_COMPARISON_RUN_CODE)) {
+    if (!fixed && !config.apiKey) {
       return errorResponse(503, 'Hosted AI runs have not been configured.');
-    }
-    if (!fixed && !authorized(request, env.FLIGHT_COMPARISON_RUN_CODE)) {
-      return errorResponse(401, 'Enter the AI run code and try again.');
     }
     if (!env.BROWSERLESS_TOKEN || !env.VERCEL_URL) {
       return errorResponse(503, 'Hosted Chromium has not been configured.');

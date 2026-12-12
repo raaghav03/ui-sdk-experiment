@@ -14,7 +14,7 @@ On macOS the runner defaults to Google Chrome in Applications. Set `CHROME_BIN` 
 
 Use the Vite preset on Vercel and set `BROWSERLESS_TOKEN` in the deployment environment to enable **Run fixed steps**. The `/api/flight-comparison` function opens the current deployment in Browserless Chromium and streams activity and screenshots back to the page. Enable Vercel's system environment variables so the function can use `VERCEL_URL`. For deployments protected by Vercel Authentication, enable Protection Bypass for Automation so Chromium can load the demo.
 
-To enable **Run with AI**, also set `OPENAI_API_KEY` (or `AGENT_API_KEY`) and a `FLIGHT_COMPARISON_RUN_CODE` in Vercel. Enter that run code in the demo. The provider credentials stay on the server. Hosted runs stream results without writing local traces. Verify **Run fixed steps** first, then run a single AI pair.
+To enable **Run with AI**, also set `OPENAI_API_KEY` (or `AGENT_API_KEY`) in Vercel. Visitors can start an AI run from the demo using the deployment's server-side model key. Hosted runs stream results without writing local traces. Verify **Run fixed steps** first, then run a single AI pair.
 
 ## Development
 
