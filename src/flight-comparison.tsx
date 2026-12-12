@@ -134,18 +134,19 @@ export function FlightComparison() {
   else if (latest) progress = `${pathLabel} is running…`;
   return <main className="experiment-page">
     <header className="experiment-header">
-      <span></span>
-      <div>
-        <Link to="/?study">Back to case study</Link>
-        {pending ? <button type="button" onClick={() => activeRun.current?.abort()}>Stop</button> : <button type="button" onClick={reset}>Reset</button>}
-      </div>
+      <Link to="/?study">← Case study</Link>
+      {pending
+        ? <button type="button" onClick={() => activeRun.current?.abort()}>Stop</button>
+        : <button type="button" onClick={reset}>Reset</button>}
     </header>
     <div className="experiment-intro"><h1>Same task. Two ways<br />an agent gets it done.</h1><p>Find the cheapest <strong>nonstop</strong> flight from <strong>Mumbai → Goa</strong> on <strong>19 Jan</strong> with a checked bag. Stop at review.</p></div>
     <div className="experiment-controls">
       <button className="experiment-run" type="button" disabled={pending} onClick={run}>Run with AI ↗</button>
-      <p>Fictional flights · No booking or payment</p>
     </div>
-    <p className="experiment-status" role="status">{error || (pending ? progress : results.length ? 'AI comparison complete' : '')}</p>
+    <div className="experiment-feedback">
+      <p>Demo data · No booking or payment</p>
+      <p className="experiment-status" role="status">{error || (pending ? progress : results.length ? 'AI comparison complete' : '')}</p>
+    </div>
     <div className="run-grid">{(['browser', 'sdk'] as const).map((mode) => <RunPanel key={mode} mode={mode} events={events} frames={frames} result={results.find((item) => item.mode === mode)} pending={pending} />)}</div>
   </main>;
 }

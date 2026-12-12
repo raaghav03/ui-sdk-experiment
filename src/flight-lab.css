@@ -75,18 +75,18 @@
   .study-footer { @apply flex justify-between gap-4 border-t border-stroke py-6 font-mono text-[10px] text-muted; }
   @media (max-width: 700px) { .study-hero { @apply py-10; } .study-task { @apply grid-cols-1; } .study-paths, .study-stat-grid { @apply grid-cols-1; } .study-section-heading { @apply flex-col items-start; } .study-footer { @apply flex-col; } }
   .experiment-page { @apply mx-auto max-w-[1100px] px-6 pb-6 text-[#201f1d]; }
-  .experiment-header { @apply flex min-h-[60px] items-center justify-between gap-4; }
-  .experiment-header > span { @apply font-mono text-sm tracking-[.16em] text-[#696760]; }
-  .experiment-header > div { @apply flex flex-wrap items-center gap-3; }
-  .experiment-header a { @apply text-xs text-muted; }
-  .experiment-header button, .experiment-controls button { @apply rounded-full border border-[#292825] px-4 py-2 font-mono text-xs; }
-  .experiment-controls .experiment-run { @apply border-[#201f1d] bg-[#201f1d] font-bold text-white; }
+  .experiment-header { @apply flex min-h-14 items-center justify-between gap-3 text-sm text-muted; }
+  .experiment-header a, .experiment-header button { @apply inline-flex min-h-11 items-center; }
+  .experiment-header a { @apply no-underline hover:underline; }
+  .experiment-header button { @apply rounded-md px-2.5 font-medium hover:bg-tint hover:text-ink; }
+  .experiment-run { @apply rounded-full bg-[#201f1d] px-4 py-2 font-mono text-xs font-bold text-white; }
   .experiment-intro h1 { @apply max-w-[800px] text-[clamp(32px,4vw,48px)] leading-[1.02] tracking-[-.055em]; }
   .experiment-intro > p { @apply mt-3 max-w-[900px] text-sm leading-relaxed text-[#54524c]; }
   .experiment-intro strong { @apply font-semibold text-[#201f1d]; }
-  .experiment-controls { @apply mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-[#6a6861]; }
-  .experiment-status { @apply mt-2 mb-2 min-h-[16px] text-xs text-[#6a6861]; }
-  .run-grid { @apply grid grid-cols-2 gap-4; }
+  .experiment-controls { @apply mt-3; }
+  .experiment-feedback { @apply mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-[#6a6861]; }
+  .experiment-status { @apply text-ink; }
+  .run-grid { @apply mt-3 grid grid-cols-2 gap-4; }
   .run-card { @apply min-w-0 rounded-[16px] border border-[#dddcd7] bg-[#fdfcf9] p-4; }
   .run-heading { @apply flex items-center justify-between gap-2; }
   .run-heading h2 { @apply flex items-center gap-2 text-[19px] tracking-[-.04em]; }
@@ -114,7 +114,7 @@
   .run-metrics { @apply mt-2 grid grid-cols-4 gap-2 border-t border-[#deddd7] pt-2; }
   .run-metrics strong { @apply block text-xl tracking-tight; }
   .run-metrics span { @apply text-[11px] text-[#77746d]; }
-  @media (max-width: 760px) { .experiment-page { @apply px-4; } .experiment-header { @apply flex-wrap py-4; } .run-grid { @apply grid-cols-1; } .run-description { @apply min-h-0; } }
+  @media (max-width: 760px) { .experiment-page { @apply px-4; } .run-grid { @apply grid-cols-1; } .run-description { @apply min-h-0; } }
   .flight-page { @apply mx-auto max-w-[1320px] px-6 pb-16; }
   .flight-page[data-flight-app] .flight-header, .flight-page[data-flight-app] .flight-intro { @apply hidden; }
   .flight-page[data-flight-app] .flight-layout { @apply block pt-4; }
@@ -191,15 +191,17 @@
     .study-stat-grid span, .study-stat-grid small { @apply mt-0; }
     .study-footer { @apply gap-2 py-4; }
 
-    .experiment-header { @apply min-h-12 py-1; }
-    .experiment-header a { @apply inline-flex min-h-11 items-center; }
+    .experiment-page { @apply px-5 pb-8; }
+    .experiment-header { @apply min-h-14; }
+    .experiment-intro { @apply mt-3; }
     .experiment-intro h1 { @apply text-[clamp(26px,8.4vw,36px)]; }
-    .experiment-intro > p { @apply mt-2 leading-snug; }
-    .experiment-controls { @apply grid grid-cols-1 gap-2; }
-    .experiment-controls .experiment-run, .experiment-header button { @apply min-h-11; }
-    .experiment-status:empty { @apply hidden; }
-    .run-grid { @apply mt-3 gap-3; }
-    .run-card { @apply p-3.5; }
+    .experiment-intro > p { @apply mt-3 leading-relaxed; }
+    .experiment-controls { @apply mt-5; }
+    .experiment-run { @apply min-h-11 w-full; }
+    .experiment-feedback { @apply mt-3 gap-y-2; }
+    .run-grid { @apply mt-6 gap-4; }
+    .run-card { @apply p-4; }
+    .run-screen { @apply mt-3; }
     .run-screen img { @apply h-[clamp(150px,52vw,248px)]; }
     .screen-empty { @apply h-24; }
     .run-log:has(.log-empty) { @apply h-auto; }

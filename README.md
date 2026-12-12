@@ -1,33 +1,27 @@
-# UI SDK Experiment
+# Flight Lab
 
-Flight Lab compares browser and UI SDK interaction on a fictional flight booking flow. With Node.js 22.17 or newer and Google Chrome installed, run `npm ci` and `npm run dev` from the project root. The task is to prepare the cheapest nonstop Mumbai–Goa flight on 19 Jan 2027 with 15 kg checked baggage. Both paths are checked against the expected review state.
+Same flight search, same model, two ways to use the app. One path clicks through Chrome. The other talks to the controls through [UI SDK](https://ui-sdk.dev/).
 
-To use **Run with AI**, set `OPENAI_API_KEY` (or `AGENT_API_KEY`) in `.env.local`. The default model is `gpt-6-luna`. Set `AGENT_MODEL` to override it. Restart the dev server after changing the file. Model calls can incur charges. The page displays actual tool activity and Chrome screenshots from each run.
+[See the results](https://ui-sdk-experiment.vercel.app/) · [Try the live demo](https://ui-sdk-experiment.vercel.app/?app=flight)
 
-The production build opens the case study at `/` and the demo at `/?app=flight`. **Run with AI** executes one pair, browser first and then UI SDK.
+## Run it locally
 
-## Local comparison setup
+Use Node.js 22.17+ and Google Chrome. Put `OPENAI_API_KEY` in `.env.local`, then run:
 
-On macOS the runner defaults to Google Chrome in Applications. Set `CHROME_BIN` to use a different Chrome executable, or start the dev server with `CHROME_HEADED=1 npm run dev` to watch Chrome. A compatible Chat Completions service can be configured with `AGENT_API_BASE_URL` and `AGENT_API_KEY`. AI runs save one JSON trace per path under `comparison-results/`.
+```sh
+npm ci
+npm run dev
+```
 
-To verify both drivers without a model call, run the fixed-step smoke check against the dev server:
+Open the local URL and click **Run with AI**. Set `AGENT_MODEL` to change the model or `CHROME_BIN` to use a different Chrome executable. Run traces land in `comparison-results/`.
+
+To check both drivers without calling the model:
 
 ```sh
 curl -N -X POST -H 'Origin: http://127.0.0.1:5173' \
   'http://127.0.0.1:5173/api/flight-comparison?smoke=1'
 ```
 
-## Deploy with hosted Chromium
+## Deploy
 
-Use the Vite preset on Vercel and set `BROWSERLESS_TOKEN` in the deployment environment. The `/api/flight-comparison` function opens the current deployment in Browserless Chromium and streams activity and screenshots back to the page. Enable Vercel's system environment variables so the function can use `VERCEL_URL`. For deployments protected by Vercel Authentication, enable Protection Bypass for Automation so Chromium can load the demo.
-
-To enable **Run with AI**, also set `OPENAI_API_KEY` (or `AGENT_API_KEY`) in Vercel. Visitors can start an AI run from the demo using the deployment's server-side model key. Hosted runs stream results without writing local traces.
-
-## Development
-
-The UI uses React 19, TypeScript and TSX, and Tailwind CSS 4. Vite builds the app and serves the local comparison endpoint.
-
-```sh
-npm run typecheck
-npm run build
-```
+Use the Vite preset on Vercel and set `BROWSERLESS_TOKEN` and `OPENAI_API_KEY` as server-side environment variables. Enable Vercel's system environment variables.
