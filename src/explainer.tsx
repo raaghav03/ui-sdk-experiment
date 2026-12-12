@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { createAgent } from '@ui-sdk/react/agent';
 import { Button } from '@ui-sdk/react/button';
 import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@ui-sdk/react/select';
-import { FlightComparison } from './flight-comparison.tsx';
 
 declare global {
   interface Window {
@@ -38,7 +37,6 @@ export function Explainer() {
   const [review, setReview] = useState(false);
   const flight = flights.find((item) => item.id === selected);
   function search() { setSearched(true); setSelected(''); setReview(false); }
-  if (!comparisonMode) return <FlightComparison />;
   return <main className="flight-page" data-flight-app data-from={from} data-to={to} data-date={date} data-selected={selected} data-bag={bag} data-review={review}>
     <header className="flight-header"><strong>✳ &nbsp; Flight lab</strong><span>AN AGENT INTERFACE EXPERIMENT</span></header>
     <div className="flight-intro"><div><p className="eyebrow">A MORE REALISTIC TASK</p><h1>Can an agent<br /><em>find the right flight?</em></h1><p>One booking flow. Two ways to navigate it.</p></div><div className="flight-brief"><span>EXAMPLE TASK</span><p>“Find the cheapest nonstop flight from Mumbai to Goa on 19 Jan with 15 kg checked baggage, then review it.”</p></div></div>

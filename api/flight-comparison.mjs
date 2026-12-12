@@ -63,6 +63,7 @@ export default {
             signal,
             openBrowser: () => connectHostedChrome(endpoint, { signal, headers }),
             saveTraces: false,
+            firstModelBudgetMs: 50_000,
           });
           send({ type: 'done', data });
         } catch (error) {

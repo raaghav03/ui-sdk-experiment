@@ -68,11 +68,15 @@ function createChromeClient({ write, subscribe, close, signal, headers }) {
       const navigation = await command('Page.navigate', { url });
       if (navigation.errorText) throw new Error(navigation.errorText);
       for (let attempt = 0; attempt < 120; attempt++) {
-        const ready = await evaluate('document.querySelector("[data-flight-app]") !== null').catch((error) => {
+        const state = await evaluate(`({
+          ready: document.querySelector("[data-flight-app]") !== null,
+          loadError: document.querySelector("[data-flight-load-error]")?.textContent,
+        })`).catch((error) => {
           if (!/execution context|target navigated/i.test(error.message)) throw error;
-          return false;
+          return null;
         });
-        if (ready) {
+        if (state?.loadError) throw new Error(state.loadError);
+        if (state?.ready) {
           return { command, evaluate, close: () => send('Target.closeTarget', { targetId }) };
         }
         await delay(100, undefined, { signal });

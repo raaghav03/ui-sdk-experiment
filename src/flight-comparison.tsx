@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import type { ChromeFrame, Path } from './comparison-types.ts';
 
 type Event = { type: string; mode?: Path; name?: string; input?: unknown; output?: unknown; error?: string; round?: number; success?: boolean; usage?: { prompt_tokens: number; completion_tokens: number } };
@@ -16,22 +17,45 @@ function label(event: Event) {
   return event.type;
 }
 
-function RunPanel({ mode, events, frames, result, pending, fixed }: { mode: Path; events: Event[]; frames: ChromeFrame[]; result?: Result; pending: boolean; fixed: boolean }) {
-  const own = events.filter((event) => event.mode === mode);
-  const frame = frames.filter((item) => item.mode === mode).at(-1);
-  const calls = own.filter((event) => event.type === 'tool-call').length;
-  const requests = own.filter((event) => event.type === 'model-request').length;
-  const responses = own.filter((event) => event.type === 'model-response');
-  const tokens = responses.length && responses.every((event) => event.usage) ? responses.reduce((total, event) => total + (event.usage?.prompt_tokens || 0) + (event.usage?.completion_tokens || 0), 0) : null;
-  const status = result ? (result.success ? 'Passed' : 'Failed') : own.length && pending ? 'Running' : 'Ready';
+function reportedTokenTotal(responses: Event[]) {
+  if (!responses.length) return null;
+
+  let total = 0;
+  for (const { usage } of responses) {
+    if (!usage) return null;
+    total += (usage.prompt_tokens ?? 0) + (usage.completion_tokens ?? 0);
+  }
+  return total;
+}
+
+function RunPanel({ mode, events, frames, result, pending }: { mode: Path; events: Event[]; frames: ChromeFrame[]; result?: Result; pending: boolean }) {
+  const pathEvents = events.filter((event) => event.mode === mode);
+  const frame = frames.filter((frame) => frame.mode === mode).at(-1);
+  const toolCalls = pathEvents.filter((event) => event.type === 'tool-call').length;
+  const modelRequests = pathEvents.filter((event) => event.type === 'model-request').length;
+  const modelResponses = pathEvents.filter((event) => event.type === 'model-response');
+  const tokens = reportedTokenTotal(modelResponses);
+
+  let status = 'Ready';
+  if (result) {
+    status = result.success ? 'Passed' : 'Failed';
+  } else if (pending) {
+    status = pathEvents.length ? 'Running' : 'Waiting';
+  }
+
   return <section className={`run-card run-${mode}`}>
     <div className="run-heading"><h2><span className="run-dot" />{mode === 'browser' ? 'Without UI SDK' : 'With UI SDK'}</h2><span className="run-status">{status}</span></div>
     <p className="run-description">{mode === 'browser' ? 'Chrome exposes the accessibility tree. The agent chooses controls and clicks them.' : 'The app exposes controls and actions. The agent can set values or press them through UI SDK.'}</p>
     <div className="run-screen">{frame ? <figure><img src={frame.image} alt={`Chrome: ${frame.label}`} /><figcaption>{frame.label}</figcaption></figure> : <div className="screen-empty"><span>CHROME VIEW</span><p>Run the experiment to see this path in action.</p></div>}</div>
     <div className="run-log-heading">LIVE ACTIVITY <span>·</span> EXPAND A STEP TO INSPECT</div>
-    <div className="run-log">{own.length ? own.map((event, index) => <details className="run-event" key={index}><summary><span className={`event-badge event-${event.type}`}>{event.type.startsWith('model') ? 'AI' : event.type.startsWith('tool') ? 'TOOL' : 'RUN'}</span><span>{label(event)}</span></summary><pre>{JSON.stringify(event.type === 'tool-call' ? event.input : event.type === 'tool-result' ? event.output : event, null, 2)}</pre></details>) : <p className="log-empty">Steps will appear here during the run.</p>}</div>
+    <div className="run-log">{pathEvents.length ? pathEvents.map((event, index) => <details className="run-event" key={index}><summary><span className={`event-badge event-${event.type}`}>{event.type.startsWith('model') ? 'AI' : event.type.startsWith('tool') ? 'TOOL' : 'RUN'}</span><span>{label(event)}</span></summary><pre>{JSON.stringify(event.type === 'tool-call' ? event.input : event.type === 'tool-result' ? event.output : event, null, 2)}</pre></details>) : <p className="log-empty">Steps will appear here during the run.</p>}</div>
     {result?.error && <p className="run-error">{result.error}</p>}
-    <div className="run-metrics"><div><strong>{calls}</strong><span>tool calls</span></div><div><strong>{fixed ? '—' : requests}</strong><span>model requests</span></div><div><strong>{tokens === null ? '—' : tokens.toLocaleString()}</strong><span>tokens</span></div><div><strong>{result ? `${(result.elapsedMs / 1000).toFixed(1)}s` : '—'}</strong><span>elapsed</span></div></div>
+    <div className="run-metrics">
+      <div><strong>{toolCalls}</strong><span>tool calls</span></div>
+      <div><strong>{modelRequests}</strong><span>model requests</span></div>
+      <div><strong>{tokens === null ? '—' : tokens.toLocaleString()}</strong><span>tokens</span></div>
+      <div><strong>{result ? `${(result.elapsedMs / 1000).toFixed(1)}s` : '—'}</strong><span>elapsed</span></div>
+    </div>
   </section>;
 }
 
@@ -41,7 +65,9 @@ export function FlightComparison() {
   const [events, setEvents] = useState<Event[]>([]);
   const [frames, setFrames] = useState<ChromeFrame[]>([]);
   const [results, setResults] = useState<Result[]>([]);
-  const [fixed, setFixed] = useState(true);
+  const activeRun = useRef<AbortController | null>(null);
+
+  useEffect(() => () => activeRun.current?.abort(), []);
 
   function reset() {
     setError('');
@@ -50,14 +76,15 @@ export function FlightComparison() {
     setResults([]);
   }
 
-  async function run(smoke: boolean) {
+  async function run() {
+    const controller = new AbortController();
+    activeRun.current = controller;
     setPending(true);
     reset();
-    setFixed(smoke);
-
-    const deadline = import.meta.env.PROD ? AbortSignal.timeout(smoke ? 55_000 : 125_000) : undefined;
+    const deadline = import.meta.env.PROD ? AbortSignal.timeout(125_000) : undefined;
+    const signal = deadline ? AbortSignal.any([controller.signal, deadline]) : controller.signal;
     try {
-      const response = await fetch(`/api/flight-comparison?smoke=${smoke ? '1' : '0'}`, { method: 'POST', signal: deadline });
+      const response = await fetch('/api/flight-comparison?smoke=0', { method: 'POST', signal });
       if (!response.ok || !response.body) {
         const detail = await response.json().catch(() => ({}));
         throw new Error(detail.error || `Could not start comparison (HTTP ${response.status}).`);
@@ -85,23 +112,40 @@ export function FlightComparison() {
         const lines = (buffer + chunk).split('\n');
         buffer = lines.pop() || '';
         for (const line of lines) handleLine(line);
+        if (completed) break;
       }
       handleLine(buffer);
       if (!completed) throw new Error('The comparison ended before returning a result.');
     } catch (failure) {
-      setError(deadline?.aborted ? 'The hosted comparison timed out.' : failure instanceof Error ? failure.message : 'Comparison failed.');
+      if (controller.signal.aborted) setError('Comparison stopped.');
+      else if (deadline?.aborted) setError('The hosted comparison timed out.');
+      else setError(failure instanceof Error ? failure.message : 'Comparison failed.');
     } finally {
+      activeRun.current = null;
       setPending(false);
     }
   }
+  const latest = events.at(-1);
+  const pathLabel = latest?.mode === 'sdk' ? 'UI SDK path' : 'Browser path';
+  let progress = 'Opening Chromium…';
+  if (latest?.type === 'model-request') progress = `${pathLabel} is waiting for model response ${latest.round}…`;
+  else if (latest?.type === 'tool-call') progress = `${pathLabel} is running a tool…`;
+  else if (latest?.type === 'path-finish' && latest.mode === 'browser') progress = 'Starting the UI SDK path…';
+  else if (latest) progress = `${pathLabel} is running…`;
   return <main className="experiment-page">
-    <header className="experiment-header"><span>AI AGENTS × THE BROWSER</span><div><button type="button" disabled={pending} onClick={reset}>Reset</button><button className="experiment-run" type="button" disabled={pending} onClick={() => run(true)}>{pending ? 'Running…' : 'Run fixed steps →'}</button></div></header>
+    <header className="experiment-header">
+      <span></span>
+      <div>
+        <Link to="/?study">Back to case study</Link>
+        {pending ? <button type="button" onClick={() => activeRun.current?.abort()}>Stop</button> : <button type="button" onClick={reset}>Reset</button>}
+      </div>
+    </header>
     <div className="experiment-intro"><h1>Same task. Two ways<br />an agent gets it done.</h1><p>Find the cheapest <strong>nonstop</strong> flight from <strong>Mumbai → Goa</strong> on <strong>19 Jan</strong> with a checked bag. Stop at review.</p></div>
-    <div className="experiment-controls"><div>
-      <button type="button" disabled={pending} onClick={() => run(false)}>Run with AI ↗</button>
-    </div><p>Fictional flights · No booking or payment</p></div>
-    <p className="experiment-status" role="status">{error || (pending ? 'Running the browser path first, then UI SDK…' : results.length ? (fixed ? 'Fixed-step driver check complete · no model used' : 'AI comparison complete') : 'Start a fixed-step demo, or let a model choose the actions.')}</p>
-    <div className="run-grid">{(['browser', 'sdk'] as const).map((mode) => <RunPanel key={mode} mode={mode} events={events} frames={frames} result={results.find((item) => item.mode === mode)} pending={pending} fixed={fixed} />)}</div>
-    <footer className="experiment-footer"><p>WHAT CHANGES</p><div><section><h3>Browser path</h3><p>Reads page semantics and uses Chrome to click controls.</p></section><section><h3>UI SDK path</h3><p>Reads registered components and calls their exposed actions.</p></section><section><h3>Same starting point</h3><p>Each run starts in a fresh tab and is checked against the requested itinerary.</p></section><section><h3>Measured, not assumed</h3><p>Calls and timing reflect this run. Tokens appear only when the provider reports usage.</p></section></div><p>Fixed steps demonstrate the drivers; they are not an AI benchmark. Runs execute sequentially.</p></footer>
+    <div className="experiment-controls">
+      <button className="experiment-run" type="button" disabled={pending} onClick={run}>Run with AI ↗</button>
+      <p>Fictional flights · No booking or payment</p>
+    </div>
+    <p className="experiment-status" role="status">{error || (pending ? progress : results.length ? 'AI comparison complete' : '')}</p>
+    <div className="run-grid">{(['browser', 'sdk'] as const).map((mode) => <RunPanel key={mode} mode={mode} events={events} frames={frames} result={results.find((item) => item.mode === mode)} pending={pending} />)}</div>
   </main>;
 }

@@ -52,7 +52,7 @@ async function smoke(path, mode) {
   }
 }
 
-export async function runFlightComparison(url, { smoke: fixed, config, onEvent, signal, sdkFirst = false, openBrowser = launchChrome, saveTraces = true }) {
+export async function runFlightComparison(url, { smoke: fixed, config, onEvent, signal, sdkFirst = false, openBrowser = launchChrome, saveTraces = true, firstModelBudgetMs }) {
   if (!fixed && (!config.apiKey || !config.model)) throw new Error('Set OPENAI_API_KEY (or AGENT_API_KEY) and AGENT_MODEL in .env.local to run with AI.');
   const chrome = await openBrowser();
   const results = [];
@@ -96,11 +96,19 @@ export async function runFlightComparison(url, { smoke: fixed, config, onEvent, 
         } };
         const trace = { task, calls: [], rounds: [] };
         const start = performance.now();
+        const firstModelDeadline = !fixed && !results.length && firstModelBudgetMs
+          ? AbortSignal.timeout(firstModelBudgetMs)
+          : undefined;
+        const modelSignal = firstModelDeadline ? AbortSignal.any([signal, firstModelDeadline]) : signal;
         let error;
         try {
           if (fixed) await smoke(path, mode);
-          else await runModel(path, trace, config, log, signal, 'You operate a fictional flight booking sandbox. Use only the supplied tools. Read the interface, follow the task, and verify the result. Stop at review.');
-        } catch (failure) { error = failure.message; }
+          else await runModel(path, trace, config, log, modelSignal, 'You operate a fictional flight booking sandbox. Use only the supplied tools. Read the interface, follow the task, and verify the result. Stop at review.');
+        } catch (failure) {
+          error = firstModelDeadline?.aborted
+            ? 'This path reached its hosted time limit.'
+            : failure.message;
+        }
         signal.throwIfAborted();
         const actual = await state(page);
         const success = !error && Object.entries(expected).every(([key, value]) => actual[key] === value);
